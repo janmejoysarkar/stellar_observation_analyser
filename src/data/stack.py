@@ -17,7 +17,8 @@ import matplotlib.pyplot as plt
 def stack(files, operation=None):
     ls=[]
     for file in files:
-        data=fits.open(file)[0].data
+        hdul= fits.open(file)
+        data=hdul[0].data
         ls.append(data)
     arr= np.array(ls)
     if operation=='mean':
@@ -26,25 +27,26 @@ def stack(files, operation=None):
         output= np.median(arr, axis=0)
     else:
         output=arr
-    return output
+    head= hdul[0].header
+    return output, head
 
 if __name__=='__main__':
     PLOT=False
-    data_path='/home/janmejoyarch/sftp_drive/suit_data/level0fits/2024/12/01/'
+    DARK_CORRECTION=False
+    date="12/04" 
+    data_path=f'/home/janmejoyarch/sftp_drive/suit_data/level1fits/2024/{date}'
     ftr_name= 'NB07'
-    sav= '/home/janmejoyarch/Dropbox/Janmejoy_SUIT_Dropbox/photometry/\
-stellar_photometry_focus/stellar_observation_analyzer/data/processed'
-    
+    project_path=os.path.abspath("../..")
+    sav= os.path.join(project_path, f"data/processed/{date}")
+    if not os.path.exists(sav):
+        os.makedirs(sav)
     subfiles=sorted(glob.glob(os.path.join(data_path,f'starcal1/*{ftr_name}.fits')))
-    darkfiles=sorted(glob.glob(os.path.join(data_path,f'opendark/*{ftr_name}.fits')))
-    master_dark= stack(darkfiles, 'median')
-    s=50
+    s=20
     blocks= len(subfiles)//s
     for i in range(blocks-1):
         filelist= subfiles[s*i: s*(i+1)]
-        subs_stack= stack(filelist, 'mean')
-        corrected= subs_stack-master_dark
+        subs_stack, hdr= stack(filelist, 'median')
         print(i)
-        fits.writeto(os.path.join(sav, f'{i}.fits'), corrected, overwrite=True)
+        fits.writeto(os.path.join(sav, f'stack_{s}_{os.path.basename(filelist[-1])}'), subs_stack, header= hdr, overwrite=True)
     if PLOT:
         plt.imshow(subs_stack-master_dark, cmap='gist_heat', origin='lower'); plt.show()
