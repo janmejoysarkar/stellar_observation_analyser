@@ -13,7 +13,7 @@ from astropy.stats import sigma_clipped_stats
 import numpy as np
 import matplotlib.pyplot as plt
 from photutils.detection import DAOStarFinder
-from photutils.centroids import centroid_2dg, centroid_sources
+from photutils.centroids import centroid_2dg, centroid_sources, centroid_com
 import os
 import glob
 
@@ -27,13 +27,13 @@ def pos_dict(date):
           }
     return(pos[date])
 if __name__ == "__main__":
-    date="12/04"
+    date="12/09"
     PLOT=True
     project_path=os.path.abspath('..') 
-    filelist=sorted(glob.glob(f"{project_path}/data/processed/{date}/*"))
-    #filelist= sorted(glob.glob(f"/home/janmejoyarch/sftp_drive/suit_data/level1fits/2024/{date}/starcal1/*NB07.fits"))[::9]
+    #filelist=sorted(glob.glob(f"{project_path}/data/processed/{date}/*"))
+    filelist= sorted(glob.glob(f"/home/janmejoyarch/sftp_drive/suit_data/level1fits/2024/{date}/starcal1/*NB07.fits"))[::9]
     x_init, y_init= pos_dict(date) 
-    size= 101
+    size= 31
     centroid_ls=[]
     time_ls=[]
     for filepath in filelist:
@@ -41,7 +41,7 @@ if __name__ == "__main__":
             image= hdul[0].data
         bg_mean, bg_median, bg_std= sigma_clipped_stats(image, sigma=3.0)
         image -= bg_median
-        #image[image>10*bg_std]=0 #12 sigma clipping
+        image[image>10*bg_std]=0 #12 sigma clipping
         x, y = centroid_sources(image, x_init, y_init, box_size=size, centroid_func=centroid_2dg)
         centroid_ls.append((x[0],y[0]))
         time_ls.append(hdul[0].header['T_OBS'].split(".")[0].split("T")[1])
@@ -51,7 +51,7 @@ if __name__ == "__main__":
             plt.imshow(image[y_init-size:y_init+size, x_init-size:x_init+size], origin='lower', vmin=0, vmax=bg_median+2*bg_std)
             plt.scatter(size-x_init+x, size-y_init+y, marker='x', color='red')
             plt.show()
-        #x_init, y_init= int(x[0]), int(y[0]) #update init values for moving star
+        x_init, y_init= int(x[0]), int(y[0]) #update init values for moving star
     centroid_ls=np.array(centroid_ls)
     mean_x, mean_y= np.mean(centroid_ls[:,0]), np.mean(centroid_ls[:,1])
     std_x, std_y= np.std(centroid_ls[:,0]), np.std(centroid_ls[:,1])
