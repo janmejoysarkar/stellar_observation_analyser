@@ -23,15 +23,16 @@ def pos_dict(date):
           "12/07":(512, 492),
           "12/06":(1006, 1545),
           "12/05":(513, 1015),
-          "12/04":(1812, 750)
+          "12/04":(1812, 750),
+          "12/03":(1567, 482)
           }
     return(pos[date])
 if __name__ == "__main__":
-    date="12/09"
+    date="12/03"
     PLOT=True
     project_path=os.path.abspath('..') 
-    #filelist=sorted(glob.glob(f"{project_path}/data/processed/{date}/*"))
-    filelist= sorted(glob.glob(f"/home/janmejoyarch/sftp_drive/suit_data/level1fits/2024/{date}/starcal1/*NB07.fits"))[::9]
+    filelist=sorted(glob.glob(f"{project_path}/data/processed/{date}/*"))
+    #filelist= sorted(glob.glob(f"/home/janmejoyarch/sftp_drive/suit_data/level1fits/2024/{date}/starcal1/*NB07.fits"))[::9]
     x_init, y_init= pos_dict(date) 
     size= 31
     centroid_ls=[]

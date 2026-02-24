@@ -66,15 +66,15 @@ def stack(files, operation=None):
 
 if __name__=='__main__':
     PLOT=False
-    date="12/02" #Date of data 
+    date="12/03" #Date of data 
     data_path=os.path.join('/home/janmejoyarch/sftp_drive/suit_data/level0fits/2024/', date)
     ftr_name= 'NB07'
+    STACK_SIZE=20
     project_path=os.path.abspath("../..")
     sav= os.path.join(project_path, f"data/processed/{date}")
     if not os.path.exists(sav):
         os.makedirs(sav)
     subfiles=sorted(glob.glob(os.path.join(data_path,f'starcal1/*{ftr_name}.fits')))
-    STACK_SIZE=20
     blocks= len(subfiles)//STACK_SIZE
     for i in range(blocks-1):
         filelist= subfiles[STACK_SIZE*i: STACK_SIZE*(i+1)]
